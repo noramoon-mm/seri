@@ -2,17 +2,16 @@ name: Node.js CI
 
 on:
   push:
-    branches: 
-      - master 
+    branches:
+      - master
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
 
     strategy:
       matrix:
-        node-version: [18.x] # Update Node.js version
+        node-version: [18.x] # Use latest LTS version
 
     steps:
     - uses: actions/checkout@v2
