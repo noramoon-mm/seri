@@ -3,7 +3,7 @@ name: Audit Dependencies
 on:
   push:
     branches:
-      - master
+      - main # Updated branch name to reflect modern conventions
   pull_request:
 
 jobs:
@@ -11,19 +11,34 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v3.0.1 # Pinned version for better stability
 
       - name: Use Node.js 18.x
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v3.0.1 # Pinned version for better stability
         with:
           node-version: 18
+
+      - name: Cache Node.js modules
+        uses: actions/cache@v3
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
 
       - name: Install production dependencies
         run: npm ci --omit=dev
 
+      - name: Log environment details
+        run: |
+          echo "Node.js version:"
+          node --version
+          echo "NPM version:"
+          npm --version
+
       - name: Audit for vulnerabilities
         run: npm audit --production --audit-level=moderate
 
-      - name: Fail on high or critical
+      - name: Fail on high or critical vulnerabilities
         if: ${{ failure() }}
         run: echo "High or critical vulnerabilities found!" && exit 1
